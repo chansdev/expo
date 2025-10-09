@@ -11,6 +11,8 @@ export default function App() {
   const [curtidas, setCurtidas] = useState([]);
   const [usuarioAtualId, setUsuarioAtualId] = useState(Number(usuarioConectado.usuarioId) || 0);
 
+  console.log(usuarioConectado.id)
+
   useEffect(() => {
     fetch("http://localhost:3000/avaliacoes")
       .then((res) => res.json())
@@ -52,7 +54,7 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           curtida: {
-            usuario_id: usuarioAtualId,
+            usuario_id: usuarioConectado.id,
             avaliacao_id: avaliacaoId,
           },
         }),
@@ -78,7 +80,7 @@ export default function App() {
       const todasCurtidas = await response.json();
 
       const curtida = todasCurtidas.find(
-        (c) => c.usuario_id === usuarioAtualId && c.avaliacao_id === avaliacaoId
+        (c) => c.usuario_id === usuarioConectado.id && c.avaliacao_id === avaliacaoId
       );
 
       if (!curtida) {
