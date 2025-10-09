@@ -2,15 +2,14 @@ import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { router, useLocalSearchParams  } from "expo-router";
 
-
 export default function App() {
-  const params = useLocalSearchParams();
+  const usuarioConectado = useLocalSearchParams();
   const [avaliacoes, setAvaliacoes] = useState([]);
   const [musicas, setMusicas] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [autores, setAutores] = useState([]);
   const [curtidas, setCurtidas] = useState([]);
-  const [usuarioAtualId, setUsuarioAtualId] = useState(Number(params.usuarioId) || 0);
+  const [usuarioAtualId, setUsuarioAtualId] = useState(Number(usuarioConectado.usuarioId) || 0);
 
   useEffect(() => {
     fetch("http://localhost:3000/avaliacoes")
@@ -104,9 +103,11 @@ export default function App() {
     }
   };
 
+  console.log(usuarioConectado.id)
+
 
   return (
-    <ScrollView style={styles.container}>
+      <ScrollView style={styles.container}>
       {avaliacoes.map((avaliacao) => {
         const usuario = usuarios.find((usuario) => usuario.id == avaliacao.usuario_id);
         const musica = musicas.find((musica) => musica.id == avaliacao.musica_id);
@@ -125,11 +126,57 @@ export default function App() {
         </View>
         )
         })}
+    <View>
+            <TouchableOpacity
+              style={styles.btCriar}
+              onPress={() => {
+                router.push({
+                  pathname: "/(tabs)/pagCriar",
+                  params: { usuarioId: usuarioConectado.id }
+                });
+              }}
+            >
+              <Text style={styles.btCriarTexto}>+</Text>
+            </TouchableOpacity>
+        </View>
     </ScrollView>
+
+    
   );
 }
 
 const styles = StyleSheet.create({
+  criarContainer: {
+      position: "absolute",
+  bottom: 20,
+  right: 20,
+  width: 60,
+  height: 60,
+  borderRadius: 30,
+  backgroundColor: "#c80000",
+  justifyContent: "center",
+  alignItems: "center",
+  elevation: 5,
+  shadowColor: "#000",
+  shadowOpacity: 0.3,
+  shadowOffset: { width: 0, height: 2 },
+  shadowRadius: 5,
+  },
+
+  btCriar: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: "#c80000",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  btCriarTexto: {
+    color: "white",
+    fontSize: 28,
+    fontWeight: "bold",
+  },
   btCurtida: {
     width: 30
   },
