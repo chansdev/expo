@@ -9,7 +9,6 @@ export default function App() {
   const [usuarios, setUsuarios] = useState([]);
   const [autores, setAutores] = useState([]);
   const [curtidas, setCurtidas] = useState([]);
-  const [usuarioAtualId, setUsuarioAtualId] = useState(Number(usuarioConectado.usuarioId) || 0);
 
   console.log(usuarioConectado.id)
 
@@ -41,9 +40,16 @@ export default function App() {
       .catch((err) => console.error(err));
   }, []);
 
+  useEffect(() => {
+  fetch("http://localhost:3000/curtidas")
+    .then((res) => res.json())
+    .then((data) => setCurtidas(data))
+    .catch((err) => console.error(err));
+}, []);
+
   const usuarioCurtiu = (avaliacaoId) => {
     return curtidas.some(
-      (curtida) => curtida.usuario_id === usuarioAtualId && curtida.avaliacao_id === avaliacaoId
+      (curtida) => curtida.usuario_id === Number(usuarioConectado.id) && curtida.avaliacao_id === avaliacaoId
     );
   };
 
@@ -54,7 +60,7 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           curtida: {
-            usuario_id: usuarioConectado.id,
+            usuario_id: Number(usuarioConectado.id),
             avaliacao_id: avaliacaoId,
           },
         }),
@@ -80,7 +86,7 @@ export default function App() {
       const todasCurtidas = await response.json();
 
       const curtida = todasCurtidas.find(
-        (c) => c.usuario_id === usuarioConectado.id && c.avaliacao_id === avaliacaoId
+        (c) => c.usuario_id === Number(usuarioConectado.id) && c.avaliacao_id === avaliacaoId
       );
 
       if (!curtida) {
